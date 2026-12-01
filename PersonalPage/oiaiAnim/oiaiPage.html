@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>touch the cat</title>
+</head>
+<body>
+<div class="subtitles"></div>
+<div class="cat"></div>
+<script>
+  const cat = document.querySelector('.cat');
+  const subtitleBox = document.querySelector('.subtitles');
+  const body = document.body;
+
+const modes = [
+  { name: 'slow',   duration: 2430, sound: new Audio('oiai_slow.mov') },
+  { name: 'normal', duration: 1800, sound: new Audio('oiai_normal.mov') },
+  { name: 'hyper',  duration: 10000, sound: new Audio('oiai_hyper.mov') }
+];
+
+let currentAudio = null;
+
+function stopAudio() {
+  if (currentAudio) {
+    currentAudio.pause();
+    currentAudio.currentTime = 0;
+  }
+}
+  const subtitleScripts = {
+slow: [
+  { time: 0,    text: "o" },
+  { time: 180,  text: "o i" },
+  { time: 360,  text: "o i i" },
+  { time: 540,  text: "o i i a" },
+  { time: 720,  text: "o i i a i" },
+  { time: 1050, text: "o" },
+  { time: 1220, text: "o u" },
+  { time: 1390, text: "o u o" },
+  { time: 1560, text: "o u o i" },
+  { time: 1730, text: "o u o i a" },
+  { time: 1900, text: "o u o i a i" }
+],
+normal: [
+  { time: 0,    text: "o" },
+  { time: 130,  text: "o i" },
+  { time: 260,  text: "o i i" },
+  { time: 390,  text: "o i i a" },
+  { time: 520,  text: "o i i a i" },
+  { time: 800,  text: "o" },
+  { time: 930,  text: "o u" },
+  { time: 1060, text: "o u o" },
+  { time: 1190, text: "o u o i" },
+  { time: 1320, text: "o u o i a" },
+  { time: 1450, text: "o u o i a i" }
+],
+hyper: [
+  // Loop 1
+  { time: 0,    text: "O" },
+  { time: 100,  text: "O I" },
+  { time: 200,  text: "O I I" },
+  { time: 300,  text: "O I I A" },
+  { time: 400,  text: "O I I A I" },
+
+  // Loop 2
+  { time: 600,  text: "O" },
+  { time: 800,  text: "O U" },
+  { time: 900, text: "O U O" },
+  { time: 1000, text: "O U O I" },
+  { time: 1100, text: "O U O I A" },
+  { time: 1200, text: "O U O I A I" },
+
+  // Loop 3
+  { time: 1600, text: "O" },
+  { time: 1730, text: "O I" },
+  { time: 1860, text: "O I I" },
+  { time: 1990, text: "O I I A" },
+  { time: 2120, text: "O I I A I" },
+
+  // Loop 4
+  { time: 2400,  text: "O" },
+  { time: 2500,  text: "O U" },
+  { time: 2600, text: "O U O" },
+  { time: 2700, text: "O U O I" },
+  { time: 2800, text: "O U O I A" },
+  { time: 3000, text: "O U O I A I" },
+
+  // Loop 5
+  { time: 3200, text: "O" },
+  { time: 3330, text: "O I" },
+  { time: 3460, text: "O I I" },
+  { time: 3590, text: "O I I A" },
+  { time: 3720, text: "O I I A I" },
+
+  // Loop 6
+  { time: 4000,  text: "O" },
+  { time: 4100,  text: "O U" },
+  { time: 4200, text: "O U O" },
+  { time: 4300, text: "O U O I" },
+  { time: 4400, text: "O U O I A" },
+  { time: 4500, text: "O U O I A I" },
+
+  // Loop 7
+  { time: 4800, text: "O" },
+  { time: 4930, text: "O I" },
+  { time: 5060, text: "O I I" },
+  { time: 5190, text: "O I I A" },
+  { time: 5320, text: "O I I A I" },
+
+  // Loop 8
+  { time: 5600,  text: "O" },
+  { time: 5700,  text: "O U" },
+  { time: 5800, text: "O U O" },
+  { time: 5900, text: "O U O I" },
+  { time: 6000, text: "O U O I A" },
+  { time: 6100, text: "O U O I A I" },
+
+  // Loop 9
+  { time: 6400, text: "O" },
+  { time: 6530, text: "O I" },
+  { time: 6660, text: "O I I" },
+  { time: 6790, text: "O I I A" },
+  { time: 6920, text: "O I I A I" },
+
+  // Double-time stutter drop (7.2s - 10s)
+  { time: 7200, text: "O-O-I" },
+  { time: 7500, text: "I-I-A-I" },
+  { time: 7800, text: "O-U-O-I-A-I" },
+  { time: 8100, text: "OIIAI" },
+  { time: 8400, text: "OUOIAI" },
+  { time: 8800, text: "O I I A I" },
+  { time: 9200, text: "OIIAIAIIOIIAIAII" },
+  { time: 8800, text: "O I I A I A I" }
+]
+  };
+
+  const modeNames = modes.map(m => m.name);
+  let spinTimer;
+  let subtitleTimers = [];
+
+  function playSubtitles(modeName) {
+    subtitleTimers.forEach(t => clearTimeout(t));
+    subtitleTimers = [];
+    subtitleBox.textContent = '';
+
+    const lines = subtitleScripts[modeName] || [];
+    lines.forEach(line => {
+      const t = setTimeout(() => {
+        subtitleBox.textContent = line.text;
+      }, line.time);
+      subtitleTimers.push(t);
+    });
+  }
+
+cat.addEventListener('click', () => {
+  // 1. Reset mode classes, stop any playing audio, and restart cat animation
+  body.classList.remove(...modeNames);
+  stopAudio();
+  void cat.offsetWidth;
+
+  // 2. Pick a random mode, apply it, start subtitles, and play its sound
+  const randomMode = modes[Math.floor(Math.random() * modes.length)];
+  body.classList.add(randomMode.name);
+  playSubtitles(randomMode.name); // <-- ADD THIS LINE
+  
+  currentAudio = randomMode.sound;
+  currentAudio.play();
+
+  // 3. Stop animation, subtitles, and audio when duration ends
+  clearTimeout(spinTimer);
+  spinTimer = setTimeout(() => {
+    body.classList.remove(...modeNames);
+    subtitleTimers.forEach(t => clearTimeout(t)); // <-- ADD THIS LINE
+    subtitleBox.textContent = '';                 // <-- ADD THIS LINE
+    stopAudio();
+  }, randomMode.duration);
+});
+</script>
+</body>
+</html>

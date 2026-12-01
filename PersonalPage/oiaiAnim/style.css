@@ -1,0 +1,96 @@
+body {
+    margin: 0;
+    overflow: hidden;
+}
+
+.cat {
+    /* Keep a 1.5 : 1 width-to-height ratio (e.g., 180px x 120px, or 150px x 100px) */
+    width: 180px;
+    height: 120px;
+    background: url('oiaiSprite.png') 0 0 no-repeat;
+    background-size: 500% 600%; /* 5 columns = 500%, 6 rows = 600% */
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(2);
+    
+    /* 2.4s total loop (~12.5 fps). 2.4s / 6 rows = 0.4s per row */
+
+}
+/* Mode 1: Slow & floaty */
+body.slow .cat {
+    animation: 
+        playX 0.2s steps(5) infinite,
+        playY 1.2s steps(6) infinite,
+        jump 1.2s infinite;
+}
+
+/* Mode 2: Normal oiai speed */
+body.normal .cat {
+    animation: 
+        playX 0.1s steps(5) infinite,
+        playY 0.6s steps(6) infinite,
+        jump 0.6s infinite;
+}
+
+/* Mode 3: Hyper overdrive */
+/* Animates the cat when body has .hyper */
+body.hyper .cat {
+    animation: 
+        playX 0.04s steps(5) infinite,
+        playY 0.24s steps(6) infinite,
+        jump 0.24s infinite;
+}
+
+/* Animates the page background during the exact same .hyper mode */
+body.hyper {
+    animation: raveBg 0.5s infinite;
+}
+
+@keyframes raveBg {
+    0%   { background-color: #ff4757; }
+    33%  { background-color: #2ed573; }
+    66%  { background-color: #1e90ff; }
+    100% { background-color: #ff4757; }
+}
+    
+@keyframes playX {
+    from { background-position-x: 0px; }
+    to { background-position-x: -900px; } /* 5 columns * 180px width */
+}
+
+@keyframes playY {
+    from { background-position-y: 0px; }
+    to { background-position-y: -720px; } /* 6 rows * 120px height */
+}
+@keyframes jump {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(2);
+    animation-timing-function: ease-out; /* Fast launch, slows smoothly at peak */
+  }
+  50% {
+    transform: translate(-50%, calc(-50% - 70px)) scale(2); /* Adjust 60px for jump height */
+    animation-timing-function: ease-in;  /* Gravity pull: accelerates downward */
+  }
+}
+/* Add this to the bottom of your existing style.css */
+.subtitles {
+    position: absolute;
+    top: calc(50% - 240px);
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: sans-serif;
+    font-size: 36px;
+    font-weight: 900;
+    color: #000;
+    text-align: center;
+    white-space: nowrap;
+    pointer-events: none; /* Prevents text from blocking clicks on the cat */
+    user-select: none;
+}
+
+/* Makes the text readable against the dark/flashing colors in hyper mode */
+body.hyper .subtitles {
+    color: #fff;
+    text-shadow: 0 0 10px #000, 2px 2px 0 #000;
+}

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ארוחת ערב ליד המדורה</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- חלק עליון: כותרת הפרויקט ורקע סיפורי -->
+  <div id="top-header">
+    <h1>🔥 ארוחת ערב ליד המדורה</h1>
+    <p>הלילה ירד על השטח. לחצו על תרמיל המסע כדי לשלוף ציוד צלייה למדורה וכלי הגשה לשולחן הפיקניק.</p>
+  </div>
+
+  <!-- אזור חיווי: שורת מצב -->
+  <div id="status-bar">
+    <span id="status-message">התרמיל מוכן לפריקה! לחצו עליו כדי להוציא חפץ ראשון.</span>
+    <span id="counter-box">בחוץ: <strong id="collected-count">0</strong> / 7</span>
+  </div>
+
+  <!-- מבנה המסך המרכזי: 3 אזורים מימין לשמאל -->
+  <div id="main-layout">
+
+    <!-- צד ימין: תרמיל חפצים זמינים -->
+    <div id="backpack-zone" class="zone">
+      <h2>🎒 תרמיל המסע</h2>
+      <p class="zone-subtitle">לחצו על התרמיל לשליפת חפץ אקראי</p>
+      
+      <!-- תיבת התרמיל הלחיצה -->
+      <div id="backpack-box" onclick="pullItemFromBackpack()">
+        <div class="big-icon">🎒</div>
+        <div class="backpack-title">הוצא חפץ מהתרמיל</div>
+        <div class="remaining-info">נותרו בתרמיל: <span id="remaining-count">7</span></div>
+      </div>
+
+      <!-- כפתור להחזרת כל החפצים לתרמיל -->
+      <div onclick="resetBackpack()" style="margin-top: 15px; padding: 10px; background-color: #593322; border-radius: 8px; text-align: center; cursor: pointer; font-size: 14px; color: #ffe8d6;">
+        🔄 החזר את כל החפצים לתרמיל
+      </div>
+    </div>
+
+    <!-- אמצע: אזור המדורה והברבקיו -->
+    <div id="campfire-zone" class="zone">
+      <h2>🔥 אזור המדורה והברבקיו</h2>
+      <p class="zone-subtitle">כאן נצלים התפודים, הסטייק והמרשמלו</p>
+      <div id="campfire-items" class="items-list">
+        <!-- לכאן יתווספו חפצי הצלייה -->
+      </div>
+    </div>
+
+    <!-- צד שמאל: שולחן ההגשה -->
+    <div id="table-zone" class="zone">
+      <h2>🧺 שולחן הפיקניק</h2>
+      <p class="zone-subtitle">כאן מסודרים כלי ההגשה והשתייה</p>
+      <div id="table-items" class="items-list">
+        <!-- לכאן יתווספו כלי השולחן -->
+      </div>
+    </div>
+
+  </div>
+
+  <!-- חיבור קובץ ה-JavaScript -->
+  <script src="script.js"></script>
+</body>
+</html>
